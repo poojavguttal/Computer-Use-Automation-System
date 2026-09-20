@@ -1,0 +1,539 @@
+{
+  "id": "register-customer",
+  "name": "Register Customer",
+  "description": "Registers a new ParaBank customer and returns the auto-created checking account number.",
+  "version": "1.0.0",
+  "target": {
+    "app": "parabank.parasoft.com",
+    "baseUrl": "https://parabank.parasoft.com",
+    "entryPath": "/parabank/index.htm"
+  },
+  "inputSchema": [
+    {
+      "name": "firstName",
+      "type": "string",
+      "required": true,
+      "description": "Provided value for \"firstName\".",
+      "sensitive": false
+    },
+    {
+      "name": "lastName",
+      "type": "string",
+      "required": true,
+      "description": "Provided value for \"lastName\".",
+      "sensitive": false
+    },
+    {
+      "name": "street",
+      "type": "string",
+      "required": true,
+      "description": "Provided value for \"street\".",
+      "sensitive": false
+    },
+    {
+      "name": "city",
+      "type": "string",
+      "required": true,
+      "description": "Provided value for \"city\".",
+      "sensitive": false
+    },
+    {
+      "name": "state",
+      "type": "string",
+      "required": true,
+      "description": "Provided value for \"state\".",
+      "sensitive": false
+    },
+    {
+      "name": "zipCode",
+      "type": "string",
+      "required": true,
+      "description": "Provided value for \"zipCode\".",
+      "sensitive": false
+    },
+    {
+      "name": "phoneNumber",
+      "type": "string",
+      "required": true,
+      "description": "Provided value for \"phoneNumber\".",
+      "sensitive": false
+    },
+    {
+      "name": "username",
+      "type": "string",
+      "required": true,
+      "description": "Provided value for \"username\".",
+      "sensitive": false
+    },
+    {
+      "name": "ssn",
+      "type": "string",
+      "required": true,
+      "description": "Sensitive value for \"ssn\" - never logged or persisted in plaintext.",
+      "sensitive": true
+    },
+    {
+      "name": "password",
+      "type": "string",
+      "required": true,
+      "description": "Sensitive value for \"password\" - never logged or persisted in plaintext.",
+      "sensitive": true
+    },
+    {
+      "name": "repeatedPassword",
+      "type": "string",
+      "required": true,
+      "description": "Sensitive value for \"repeatedPassword\" - never logged or persisted in plaintext.",
+      "sensitive": true
+    }
+  ],
+  "outputSchema": [
+    {
+      "name": "checkingAccountNumber",
+      "type": "string",
+      "description": "Extracted from link \"31104\"."
+    }
+  ],
+  "outcomes": [
+    {
+      "name": "SUCCESS",
+      "kind": "success",
+      "detect": {
+        "description": "\"checkingAccountNumber\" is visible, confirming the flow reached its end state.",
+        "target": {
+          "candidates": [
+            {
+              "strategy": "role",
+              "role": "link",
+              "name": "31104",
+              "confidence": "high",
+              "rationale": "Accessible role + name; survives markup/CSS changes as long as the visible label is unchanged."
+            }
+          ]
+        },
+        "expect": "visible"
+      },
+      "outputs": [
+        "checkingAccountNumber"
+      ],
+      "description": "Registration completed. Extracted checking account number: 31104"
+    },
+    {
+      "name": "USERNAME_TAKEN",
+      "kind": "business",
+      "detect": {
+        "description": "Registration form shows a username-already-exists validation error instead of proceeding.",
+        "target": {
+          "candidates": [
+            {
+              "strategy": "text",
+              "text": "This username already exists",
+              "confidence": "medium",
+              "rationale": "Inline validation error text shown next to the Username field. Observed directly during a real replay run (screenshot: evidence/replay/replay-1789913033585/screenshots/01-failure-s14.png) - the registration endpoint appears to throttle/reject repeated automated attempts even with a genuinely unique username."
+            }
+          ]
+        },
+        "expect": "visible"
+      },
+      "outputs": [],
+      "description": "The chosen username was rejected as already taken (or the registration endpoint is throttling repeated automated attempts) - the caller should retry with a different username or after a delay, not treat this as a system failure.",
+      "retryParam": "username"
+    }
+  ],
+  "steps": [
+    {
+      "id": "s1",
+      "action": "click",
+      "target": {
+        "candidates": [
+          {
+            "strategy": "role",
+            "role": "link",
+            "name": "Register",
+            "confidence": "high",
+            "rationale": "Accessible role + name; survives markup/CSS changes as long as the visible label is unchanged."
+          }
+        ]
+      },
+      "timeoutMs": 10000,
+      "waitStrategy": "visible",
+      "riskLevel": "safe"
+    },
+    {
+      "id": "s2",
+      "action": "fill",
+      "target": {
+        "candidates": [
+          {
+            "strategy": "css",
+            "selector": "input[name=\"customer.firstName\"]",
+            "confidence": "high",
+            "rationale": "Fallback on the 'input[name]' attribute - legacy server-rendered forms typically keep this stable even when layout changes."
+          },
+          {
+            "strategy": "css",
+            "selector": "#customer.firstName",
+            "confidence": "high",
+            "rationale": "Fallback on the element's id attribute, used when no name attribute is present."
+          }
+        ]
+      },
+      "value": {
+        "kind": "param",
+        "param": "firstName"
+      },
+      "timeoutMs": 10000,
+      "waitStrategy": "visible",
+      "riskLevel": "safe"
+    },
+    {
+      "id": "s3",
+      "action": "fill",
+      "target": {
+        "candidates": [
+          {
+            "strategy": "css",
+            "selector": "input[name=\"customer.lastName\"]",
+            "confidence": "high",
+            "rationale": "Fallback on the 'input[name]' attribute - legacy server-rendered forms typically keep this stable even when layout changes."
+          },
+          {
+            "strategy": "css",
+            "selector": "#customer.lastName",
+            "confidence": "high",
+            "rationale": "Fallback on the element's id attribute, used when no name attribute is present."
+          }
+        ]
+      },
+      "value": {
+        "kind": "param",
+        "param": "lastName"
+      },
+      "timeoutMs": 10000,
+      "waitStrategy": "visible",
+      "riskLevel": "safe"
+    },
+    {
+      "id": "s4",
+      "action": "fill",
+      "target": {
+        "candidates": [
+          {
+            "strategy": "css",
+            "selector": "input[name=\"customer.address.street\"]",
+            "confidence": "high",
+            "rationale": "Fallback on the 'input[name]' attribute - legacy server-rendered forms typically keep this stable even when layout changes."
+          },
+          {
+            "strategy": "css",
+            "selector": "#customer.address.street",
+            "confidence": "high",
+            "rationale": "Fallback on the element's id attribute, used when no name attribute is present."
+          }
+        ]
+      },
+      "value": {
+        "kind": "param",
+        "param": "street"
+      },
+      "timeoutMs": 10000,
+      "waitStrategy": "visible",
+      "riskLevel": "safe"
+    },
+    {
+      "id": "s5",
+      "action": "fill",
+      "target": {
+        "candidates": [
+          {
+            "strategy": "css",
+            "selector": "input[name=\"customer.address.city\"]",
+            "confidence": "high",
+            "rationale": "Fallback on the 'input[name]' attribute - legacy server-rendered forms typically keep this stable even when layout changes."
+          },
+          {
+            "strategy": "css",
+            "selector": "#customer.address.city",
+            "confidence": "high",
+            "rationale": "Fallback on the element's id attribute, used when no name attribute is present."
+          }
+        ]
+      },
+      "value": {
+        "kind": "param",
+        "param": "city"
+      },
+      "timeoutMs": 10000,
+      "waitStrategy": "visible",
+      "riskLevel": "safe"
+    },
+    {
+      "id": "s6",
+      "action": "fill",
+      "target": {
+        "candidates": [
+          {
+            "strategy": "css",
+            "selector": "input[name=\"customer.address.state\"]",
+            "confidence": "high",
+            "rationale": "Fallback on the 'input[name]' attribute - legacy server-rendered forms typically keep this stable even when layout changes."
+          },
+          {
+            "strategy": "css",
+            "selector": "#customer.address.state",
+            "confidence": "high",
+            "rationale": "Fallback on the element's id attribute, used when no name attribute is present."
+          }
+        ]
+      },
+      "value": {
+        "kind": "param",
+        "param": "state"
+      },
+      "timeoutMs": 10000,
+      "waitStrategy": "visible",
+      "riskLevel": "safe"
+    },
+    {
+      "id": "s7",
+      "action": "fill",
+      "target": {
+        "candidates": [
+          {
+            "strategy": "css",
+            "selector": "input[name=\"customer.address.zipCode\"]",
+            "confidence": "high",
+            "rationale": "Fallback on the 'input[name]' attribute - legacy server-rendered forms typically keep this stable even when layout changes."
+          },
+          {
+            "strategy": "css",
+            "selector": "#customer.address.zipCode",
+            "confidence": "high",
+            "rationale": "Fallback on the element's id attribute, used when no name attribute is present."
+          }
+        ]
+      },
+      "value": {
+        "kind": "param",
+        "param": "zipCode"
+      },
+      "timeoutMs": 10000,
+      "waitStrategy": "visible",
+      "riskLevel": "safe"
+    },
+    {
+      "id": "s8",
+      "action": "fill",
+      "target": {
+        "candidates": [
+          {
+            "strategy": "css",
+            "selector": "input[name=\"customer.phoneNumber\"]",
+            "confidence": "high",
+            "rationale": "Fallback on the 'input[name]' attribute - legacy server-rendered forms typically keep this stable even when layout changes."
+          },
+          {
+            "strategy": "css",
+            "selector": "#customer.phoneNumber",
+            "confidence": "high",
+            "rationale": "Fallback on the element's id attribute, used when no name attribute is present."
+          }
+        ]
+      },
+      "value": {
+        "kind": "param",
+        "param": "phoneNumber"
+      },
+      "timeoutMs": 10000,
+      "waitStrategy": "visible",
+      "riskLevel": "safe"
+    },
+    {
+      "id": "s9",
+      "action": "fill",
+      "target": {
+        "candidates": [
+          {
+            "strategy": "css",
+            "selector": "input[name=\"customer.ssn\"]",
+            "confidence": "high",
+            "rationale": "Fallback on the 'input[name]' attribute - legacy server-rendered forms typically keep this stable even when layout changes."
+          },
+          {
+            "strategy": "css",
+            "selector": "#customer.ssn",
+            "confidence": "high",
+            "rationale": "Fallback on the element's id attribute, used when no name attribute is present."
+          }
+        ]
+      },
+      "value": {
+        "kind": "param",
+        "param": "ssn"
+      },
+      "timeoutMs": 10000,
+      "waitStrategy": "visible",
+      "riskLevel": "safe"
+    },
+    {
+      "id": "s10",
+      "action": "fill",
+      "target": {
+        "candidates": [
+          {
+            "strategy": "css",
+            "selector": "input[name=\"customer.username\"]",
+            "confidence": "high",
+            "rationale": "Fallback on the 'input[name]' attribute - legacy server-rendered forms typically keep this stable even when layout changes."
+          },
+          {
+            "strategy": "css",
+            "selector": "#customer.username",
+            "confidence": "high",
+            "rationale": "Fallback on the element's id attribute, used when no name attribute is present."
+          }
+        ]
+      },
+      "value": {
+        "kind": "param",
+        "param": "username"
+      },
+      "timeoutMs": 10000,
+      "waitStrategy": "visible",
+      "riskLevel": "safe"
+    },
+    {
+      "id": "s11",
+      "action": "fill",
+      "target": {
+        "candidates": [
+          {
+            "strategy": "css",
+            "selector": "input[name=\"customer.password\"]",
+            "confidence": "high",
+            "rationale": "Fallback on the 'input[name]' attribute - legacy server-rendered forms typically keep this stable even when layout changes."
+          },
+          {
+            "strategy": "css",
+            "selector": "#customer.password",
+            "confidence": "high",
+            "rationale": "Fallback on the element's id attribute, used when no name attribute is present."
+          }
+        ]
+      },
+      "value": {
+        "kind": "param",
+        "param": "password"
+      },
+      "timeoutMs": 10000,
+      "waitStrategy": "visible",
+      "riskLevel": "safe"
+    },
+    {
+      "id": "s12",
+      "action": "fill",
+      "target": {
+        "candidates": [
+          {
+            "strategy": "css",
+            "selector": "input[name=\"repeatedPassword\"]",
+            "confidence": "high",
+            "rationale": "Fallback on the 'input[name]' attribute - legacy server-rendered forms typically keep this stable even when layout changes."
+          },
+          {
+            "strategy": "css",
+            "selector": "#repeatedPassword",
+            "confidence": "high",
+            "rationale": "Fallback on the element's id attribute, used when no name attribute is present."
+          }
+        ]
+      },
+      "value": {
+        "kind": "param",
+        "param": "repeatedPassword"
+      },
+      "timeoutMs": 10000,
+      "waitStrategy": "visible",
+      "riskLevel": "safe"
+    },
+    {
+      "id": "s13",
+      "action": "click",
+      "target": {
+        "candidates": [
+          {
+            "strategy": "role",
+            "role": "button",
+            "name": "Register",
+            "confidence": "high",
+            "rationale": "Accessible role + name; survives markup/CSS changes as long as the visible label is unchanged."
+          }
+        ]
+      },
+      "timeoutMs": 10000,
+      "waitStrategy": "visible",
+      "riskLevel": "safe"
+    },
+    {
+      "id": "s14",
+      "action": "click",
+      "target": {
+        "candidates": [
+          {
+            "strategy": "role",
+            "role": "link",
+            "name": "Accounts Overview",
+            "confidence": "high",
+            "rationale": "Accessible role + name; survives markup/CSS changes as long as the visible label is unchanged."
+          }
+        ]
+      },
+      "timeoutMs": 10000,
+      "waitStrategy": "visible",
+      "riskLevel": "safe"
+    },
+    {
+      "id": "s15",
+      "action": "extract",
+      "target": {
+        "candidates": [
+          {
+            "strategy": "role",
+            "role": "link",
+            "name": "31104",
+            "confidence": "high",
+            "rationale": "Accessible role + name; survives markup/CSS changes as long as the visible label is unchanged."
+          }
+        ]
+      },
+      "extract": {
+        "outputName": "checkingAccountNumber",
+        "from": "text"
+      },
+      "timeoutMs": 10000,
+      "waitStrategy": "visible",
+      "riskLevel": "safe"
+    }
+  ],
+  "checkpoint": {
+    "description": "\"checkingAccountNumber\" is visible, confirming the flow reached its end state.",
+    "target": {
+      "candidates": [
+        {
+          "strategy": "role",
+          "role": "link",
+          "name": "31104",
+          "confidence": "high",
+          "rationale": "Accessible role + name; survives markup/CSS changes as long as the visible label is unchanged."
+        }
+      ]
+    },
+    "expect": "visible"
+  },
+  "overrides": [],
+  "provenance": {
+    "discoveryRunId": "run-1789907323764",
+    "model": "ollama",
+    "recordedAt": "2026-09-20T12:34:05.726Z"
+  }
+}

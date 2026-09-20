@@ -1,0 +1,267 @@
+{
+  "id": "open-new-account",
+  "name": "Open New Account",
+  "description": "Logs in as an existing ParaBank customer and opens a new savings account funded from a specified existing account, returning the new account's number.",
+  "version": "1.0.0",
+  "target": {
+    "app": "parabank.parasoft.com",
+    "baseUrl": "https://parabank.parasoft.com",
+    "entryPath": "/parabank/index.htm"
+  },
+  "inputSchema": [
+    {
+      "name": "username",
+      "type": "string",
+      "required": true,
+      "description": "Provided value for \"username\".",
+      "sensitive": false
+    },
+    {
+      "name": "fromAccountId",
+      "type": "string",
+      "required": true,
+      "description": "Provided value for \"fromAccountId\".",
+      "sensitive": false
+    },
+    {
+      "name": "password",
+      "type": "string",
+      "required": true,
+      "description": "Sensitive value for \"password\" - never logged or persisted in plaintext.",
+      "sensitive": true
+    }
+  ],
+  "outputSchema": [
+    {
+      "name": "newAccountNumber",
+      "type": "string",
+      "description": "Extracted from link \"31548\"."
+    }
+  ],
+  "outcomes": [
+    {
+      "name": "SUCCESS",
+      "kind": "success",
+      "detect": {
+        "description": "\"newAccountNumber\" is visible, confirming the flow reached its end state.",
+        "target": {
+          "candidates": [
+            {
+              "strategy": "role",
+              "role": "link",
+              "name": "31548",
+              "confidence": "high",
+              "rationale": "Accessible role + name; survives markup/CSS changes as long as the visible label is unchanged."
+            },
+            {
+              "strategy": "css",
+              "selector": "#newAccountId",
+              "confidence": "medium",
+              "rationale": "Fallback on the element's id attribute, used when no name attribute is present."
+            }
+          ]
+        },
+        "expect": "visible"
+      },
+      "outputs": [
+        "newAccountNumber"
+      ],
+      "description": "Logged in successfully, opened SAVINGS account from 31104, confirmed with new account number 31548."
+    }
+  ],
+  "steps": [
+    {
+      "id": "s1",
+      "action": "fill",
+      "target": {
+        "candidates": [
+          {
+            "strategy": "css",
+            "selector": "input[name=\"username\"]",
+            "confidence": "high",
+            "rationale": "Fallback on the 'input[name]' attribute - legacy server-rendered forms typically keep this stable even when layout changes."
+          }
+        ]
+      },
+      "value": {
+        "kind": "param",
+        "param": "username"
+      },
+      "timeoutMs": 10000,
+      "waitStrategy": "visible",
+      "riskLevel": "safe"
+    },
+    {
+      "id": "s2",
+      "action": "fill",
+      "target": {
+        "candidates": [
+          {
+            "strategy": "css",
+            "selector": "input[name=\"password\"]",
+            "confidence": "high",
+            "rationale": "Fallback on the 'input[name]' attribute - legacy server-rendered forms typically keep this stable even when layout changes."
+          }
+        ]
+      },
+      "value": {
+        "kind": "param",
+        "param": "password"
+      },
+      "timeoutMs": 10000,
+      "waitStrategy": "visible",
+      "riskLevel": "safe"
+    },
+    {
+      "id": "s3",
+      "action": "click",
+      "target": {
+        "candidates": [
+          {
+            "strategy": "role",
+            "role": "button",
+            "name": "Log In",
+            "confidence": "high",
+            "rationale": "Accessible role + name; survives markup/CSS changes as long as the visible label is unchanged."
+          }
+        ]
+      },
+      "timeoutMs": 10000,
+      "waitStrategy": "visible",
+      "riskLevel": "safe"
+    },
+    {
+      "id": "s4",
+      "action": "click",
+      "target": {
+        "candidates": [
+          {
+            "strategy": "role",
+            "role": "link",
+            "name": "Open New Account",
+            "confidence": "high",
+            "rationale": "Accessible role + name; survives markup/CSS changes as long as the visible label is unchanged."
+          }
+        ]
+      },
+      "timeoutMs": 10000,
+      "waitStrategy": "visible",
+      "riskLevel": "safe"
+    },
+    {
+      "id": "s5",
+      "action": "select",
+      "target": {
+        "candidates": [
+          {
+            "strategy": "css",
+            "selector": "#type",
+            "confidence": "high",
+            "rationale": "Fallback on the element's id attribute, used when no name attribute is present."
+          }
+        ]
+      },
+      "value": {
+        "kind": "literal",
+        "value": "SAVINGS"
+      },
+      "timeoutMs": 10000,
+      "waitStrategy": "visible",
+      "riskLevel": "safe"
+    },
+    {
+      "id": "s6",
+      "action": "select",
+      "target": {
+        "candidates": [
+          {
+            "strategy": "css",
+            "selector": "#fromAccountId",
+            "confidence": "high",
+            "rationale": "Fallback on the element's id attribute, used when no name attribute is present."
+          }
+        ]
+      },
+      "value": {
+        "kind": "param",
+        "param": "fromAccountId"
+      },
+      "timeoutMs": 10000,
+      "waitStrategy": "visible",
+      "riskLevel": "safe"
+    },
+    {
+      "id": "s7",
+      "action": "click",
+      "target": {
+        "candidates": [
+          {
+            "strategy": "role",
+            "role": "button",
+            "name": "Open New Account",
+            "confidence": "high",
+            "rationale": "Accessible role + name; survives markup/CSS changes as long as the visible label is unchanged."
+          }
+        ]
+      },
+      "timeoutMs": 10000,
+      "waitStrategy": "visible",
+      "riskLevel": "safe"
+    },
+    {
+      "id": "s8",
+      "action": "extract",
+      "target": {
+        "candidates": [
+          {
+            "strategy": "role",
+            "role": "link",
+            "name": "31548",
+            "confidence": "high",
+            "rationale": "Accessible role + name; survives markup/CSS changes as long as the visible label is unchanged."
+          },
+          {
+            "strategy": "css",
+            "selector": "#newAccountId",
+            "confidence": "medium",
+            "rationale": "Fallback on the element's id attribute, used when no name attribute is present."
+          }
+        ]
+      },
+      "extract": {
+        "outputName": "newAccountNumber",
+        "from": "text"
+      },
+      "timeoutMs": 10000,
+      "waitStrategy": "visible",
+      "riskLevel": "safe"
+    }
+  ],
+  "checkpoint": {
+    "description": "\"newAccountNumber\" is visible, confirming the flow reached its end state.",
+    "target": {
+      "candidates": [
+        {
+          "strategy": "role",
+          "role": "link",
+          "name": "31548",
+          "confidence": "high",
+          "rationale": "Accessible role + name; survives markup/CSS changes as long as the visible label is unchanged."
+        },
+        {
+          "strategy": "css",
+          "selector": "#newAccountId",
+          "confidence": "medium",
+          "rationale": "Fallback on the element's id attribute, used when no name attribute is present."
+        }
+      ]
+    },
+    "expect": "visible"
+  },
+  "overrides": [],
+  "provenance": {
+    "discoveryRunId": "run-1789907645730",
+    "model": "ollama",
+    "recordedAt": "2026-09-20T12:37:49.829Z"
+  }
+}

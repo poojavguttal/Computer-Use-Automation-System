@@ -1,0 +1,20 @@
+{"ts":"2026-09-20T13:52:25.745Z","runId":"replay-1789912345744","type":"run_start","capabilityId":"open-new-account","version":"1.0.0","params":{"username":"qatest1789907323764","fromAccountId":"31104","password":"***"},"simulateSessionExpired":false}
+{"ts":"2026-09-20T13:52:27.430Z","runId":"replay-1789912345744","type":"step_start","stepId":"s1","action":"fill"}
+{"ts":"2026-09-20T13:52:27.461Z","runId":"replay-1789912345744","type":"locator_resolved","stepId":"s1","tier":0,"strategy":"css","confidence":"high","ambiguous":false}
+{"ts":"2026-09-20T13:52:27.471Z","runId":"replay-1789912345744","type":"step_ok","stepId":"s1"}
+{"ts":"2026-09-20T13:52:27.472Z","runId":"replay-1789912345744","type":"step_start","stepId":"s2","action":"fill"}
+{"ts":"2026-09-20T13:52:27.482Z","runId":"replay-1789912345744","type":"locator_resolved","stepId":"s2","tier":0,"strategy":"css","confidence":"high","ambiguous":false}
+{"ts":"2026-09-20T13:52:27.494Z","runId":"replay-1789912345744","type":"step_ok","stepId":"s2"}
+{"ts":"2026-09-20T13:52:27.495Z","runId":"replay-1789912345744","type":"step_start","stepId":"s3","action":"click"}
+{"ts":"2026-09-20T13:52:27.497Z","runId":"replay-1789912345744","type":"locator_resolved","stepId":"s3","tier":0,"strategy":"role","confidence":"high","ambiguous":false}
+{"ts":"2026-09-20T13:52:27.996Z","runId":"replay-1789912345744","type":"step_ok","stepId":"s3"}
+{"ts":"2026-09-20T13:52:28.960Z","runId":"replay-1789912345744","type":"step_start","stepId":"s4","action":"click"}
+{"ts":"2026-09-20T13:52:28.983Z","runId":"replay-1789912345744","type":"locator_resolved","stepId":"s4","tier":0,"strategy":"role","confidence":"high","ambiguous":false}
+{"ts":"2026-09-20T13:52:29.137Z","runId":"replay-1789912345744","type":"step_ok","stepId":"s4"}
+{"ts":"2026-09-20T13:52:29.910Z","runId":"replay-1789912345744","type":"step_start","stepId":"s5","action":"select"}
+{"ts":"2026-09-20T13:52:29.930Z","runId":"replay-1789912345744","type":"locator_resolved","stepId":"s5","tier":0,"strategy":"css","confidence":"high","ambiguous":false}
+{"ts":"2026-09-20T13:52:29.935Z","runId":"replay-1789912345744","type":"step_ok","stepId":"s5"}
+{"ts":"2026-09-20T13:52:29.936Z","runId":"replay-1789912345744","type":"step_start","stepId":"s6","action":"select"}
+{"ts":"2026-09-20T13:52:29.938Z","runId":"replay-1789912345744","type":"locator_resolved","stepId":"s6","tier":0,"strategy":"css","confidence":"high","ambiguous":false}
+{"ts":"2026-09-20T13:52:50.013Z","runId":"replay-1789912345744","type":"screenshot","label":"failure-s6","path":"evidence/replay/replay-1789912345744/screenshots/01-failure-s6.png"}
+{"ts":"2026-09-20T13:52:50.071Z","runId":"replay-1789912345744","type":"run_end","status":"failure","failureType":"timeout","step":"s6","expected":"select to succeed","observed":"locator.selectOption: Timeout 10000ms exceeded.\nCall log:\n\u001b[2m  - waiting for locator('#fromAccountId').first()\u001b[22m\n\u001b[2m    - locator resolved to <select class=\"input\" id=\"fromAccountId\">…</select>\u001b[22m\n\u001b[2m  - attempting select option action\u001b[22m\n\u001b[2m    2 × waiting for element to be visible and enabled\u001b[22m\n\u001b[2m      - did not find some options\u001b[22m\n\u001b[2m    - retrying select option action\u001b[22m\n\u001b[2m    - waiting 20ms\u001b[22m\n\u001b[2m    2 × waiting for element to be visible and enabled\u001b[22m\n\u001b[2m      - did not find some options\u001b[22m\n\u001b[2m    - retrying select option action\u001b[22m\n\u001b[2m      - waiting 100ms\u001b[22m\n\u001b[2m    20 × waiting for element to be visible and enabled\u001b[22m\n\u001b[2m       - did not find some options\u001b[22m\n\u001b[2m     - retrying select option action\u001b[22m\n\u001b[2m       - waiting 500ms\u001b[22m\n"}
