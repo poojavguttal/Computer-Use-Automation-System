@@ -9,6 +9,7 @@ export type FailureType =
   | "unexpected_dialog"
   | "session_expired"
   | "policy_blocked"
+  | "site_error"
   | "unknown";
 
 export interface ReplaySuccess {

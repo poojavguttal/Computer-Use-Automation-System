@@ -108,6 +108,12 @@
               "name": "31104",
               "confidence": "high",
               "rationale": "Accessible role + name; survives markup/CSS changes as long as the visible label is unchanged."
+            },
+            {
+              "strategy": "css",
+              "selector": "#accountTable a",
+              "confidence": "medium",
+              "rationale": "Fallback on the accounts table's stable id, selecting the account link within it - robust to the actual account number differing on every run, unlike matching the exact recorded number as a role name."
             }
           ]
         },
@@ -503,6 +509,12 @@
             "name": "31104",
             "confidence": "high",
             "rationale": "Accessible role + name; survives markup/CSS changes as long as the visible label is unchanged."
+          },
+          {
+            "strategy": "css",
+            "selector": "#accountTable a",
+            "confidence": "medium",
+            "rationale": "Fallback on the accounts table's stable id, selecting the account link within it - robust to the actual account number differing on every run, unlike matching the exact recorded number as a role name."
           }
         ]
       },
@@ -525,6 +537,12 @@
           "name": "31104",
           "confidence": "high",
           "rationale": "Accessible role + name; survives markup/CSS changes as long as the visible label is unchanged."
+        },
+        {
+          "strategy": "css",
+          "selector": "#accountTable a",
+          "confidence": "medium",
+          "rationale": "Fallback on the accounts table's stable id, selecting the account link within it - robust to the actual account number differing on every run, unlike matching the exact recorded number as a role name."
         }
       ]
     },

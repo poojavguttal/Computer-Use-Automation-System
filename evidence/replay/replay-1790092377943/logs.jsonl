@@ -1,0 +1,13 @@
+{"ts":"2026-09-22T15:52:57.943Z","runId":"replay-1790092377943","type":"run_start","capabilityId":"open-new-account","version":"1.0.0","params":{"username":"chaintest1790092324212","password":"***","fromAccountId":"35877"},"simulateSessionExpired":false}
+{"ts":"2026-09-22T15:52:59.415Z","runId":"replay-1790092377943","type":"step_start","stepId":"s1","action":"fill"}
+{"ts":"2026-09-22T15:52:59.440Z","runId":"replay-1790092377943","type":"locator_resolved","stepId":"s1","tier":0,"strategy":"css","confidence":"high","ambiguous":false}
+{"ts":"2026-09-22T15:52:59.445Z","runId":"replay-1790092377943","type":"step_ok","stepId":"s1"}
+{"ts":"2026-09-22T15:52:59.445Z","runId":"replay-1790092377943","type":"step_start","stepId":"s2","action":"fill"}
+{"ts":"2026-09-22T15:52:59.448Z","runId":"replay-1790092377943","type":"locator_resolved","stepId":"s2","tier":0,"strategy":"css","confidence":"high","ambiguous":false}
+{"ts":"2026-09-22T15:52:59.473Z","runId":"replay-1790092377943","type":"step_ok","stepId":"s2"}
+{"ts":"2026-09-22T15:52:59.474Z","runId":"replay-1790092377943","type":"step_start","stepId":"s3","action":"click"}
+{"ts":"2026-09-22T15:52:59.478Z","runId":"replay-1790092377943","type":"locator_resolved","stepId":"s3","tier":0,"strategy":"role","confidence":"high","ambiguous":false}
+{"ts":"2026-09-22T15:52:59.788Z","runId":"replay-1790092377943","type":"step_ok","stepId":"s3"}
+{"ts":"2026-09-22T15:53:00.386Z","runId":"replay-1790092377943","type":"step_start","stepId":"s4","action":"click"}
+{"ts":"2026-09-22T15:53:20.456Z","runId":"replay-1790092377943","type":"screenshot","label":"failure-s4","path":"evidence/replay/replay-1790092377943/screenshots/01-failure-s4.png"}
+{"ts":"2026-09-22T15:53:20.529Z","runId":"replay-1790092377943","type":"run_end","status":"failure","failureType":"locator_not_found","step":"s4","expected":"role=link name=\"Open New Account\"","observed":"No candidate resolved on https://parabank.parasoft.com/parabank/login.htm;jsessionid=8128C713CD211EDF13BE48ADC62BB842"}

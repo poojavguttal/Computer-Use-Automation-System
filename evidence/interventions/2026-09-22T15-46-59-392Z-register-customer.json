@@ -1,0 +1,12 @@
+{
+  "capabilityId": "register-customer",
+  "runId": "replay-1790091996163",
+  "step": "s14",
+  "outcome": "USERNAME_TAKEN",
+  "reason": "The chosen username was rejected as already taken (or the registration endpoint is throttling repeated automated attempts) - the caller should retry with a different username or after a delay, not treat this as a system failure.",
+  "retryParam": "username",
+  "requestedAt": "2026-09-22T15:46:59.392Z",
+  "resolvedAt": "2026-09-22T15:47:10.333Z",
+  "humanProvidedValue": "user345",
+  "resolution": "value"
+}

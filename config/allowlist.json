@@ -1,0 +1,5 @@
+{
+  "allowedDomains": ["parabank.parasoft.com"],
+  "allowedActionTypes": ["click", "fill", "fillSecret", "select", "navigate", "extract"],
+  "blockedRoutes": ["/parabank/admin.htm"]
+}

@@ -34,3 +34,16 @@ export async function matchOutcome(page: Page, outcomes: OutcomeDef[]): Promise<
   }
   return null;
 }
+
+/** Generic, engine-level check (not declared per-artifact) for ParaBank's
+ * own "An internal error has occurred and has been logged." banner - a
+ * site-wide failure mode we've observed repeatedly across unrelated flows
+ * (registration, login), not something specific to any one capability's
+ * business logic, so every artifact shouldn't have to redeclare it. */
+export async function detectSiteError(page: Page): Promise<string | null> {
+  const visible = await page
+    .getByText("An internal error has occurred", { exact: false })
+    .isVisible()
+    .catch(() => false);
+  return visible ? "ParaBank returned its own internal server error page - a third-party site issue, not a problem with the recorded flow." : null;
+}

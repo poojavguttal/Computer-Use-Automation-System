@@ -1,4 +1,5 @@
 import type { Page } from "playwright";
+import { checkPolicy, loadPolicy } from "../safety/policy.js";
 import type { Observation } from "./perception.js";
 
 export interface ActionResult {
@@ -9,7 +10,11 @@ export interface ActionResult {
 
 /** Executes one model-chosen tool call against the live page, resolving
  * its ref against this turn's Observation (refs are not stable across
- * turns, so acting on a stale ref is treated as a failed resolution). */
+ * turns, so acting on a stale ref is treated as a failed resolution).
+ * Every action is gated by the same allowlist replay uses - the agent
+ * must not act outside it either (§3.4). A blocked action is reported
+ * back as a normal failed action, which the model sees like any other
+ * failure and can react to (try something else, or escalate). */
 export async function executeAction(
   page: Page,
   observation: Observation,
@@ -17,6 +22,13 @@ export async function executeAction(
   args: Record<string, unknown>,
   secrets: Record<string, string> = {}
 ): Promise<ActionResult> {
+  const policy = loadPolicy();
+  const checkUrl = toolName === "navigate" ? String(args.url ?? page.url()) : page.url();
+  const verdict = checkPolicy(policy, { url: checkUrl, actionType: toolName });
+  if (verdict.decision === "block") {
+    return { ok: false, detail: `Blocked by safety policy: ${verdict.reason}` };
+  }
+
   try {
     switch (toolName) {
       case "fillSecret": {
