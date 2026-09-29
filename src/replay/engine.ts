@@ -9,6 +9,7 @@ import {
 } from "../escalation/interventions.js";
 import { EvidenceLogger } from "../evidence/logger.js";
 import { checkPolicy, loadPolicy, type SafetyPolicy } from "../safety/policy.js";
+import { getInputChannel } from "../ui/inputChannel.js";
 import { redactParams } from "../safety/redact.js";
 import type { FailureType, ReplayBusinessOutcome, ReplayResult } from "./errors.js";
 import { resolveTarget } from "./locator.js";
@@ -215,6 +216,7 @@ async function executeSteps(
   for (let i = startIndex; i < artifact.steps.length; i++) {
     const step = artifact.steps[i];
     logger.log({ type: "step_start", stepId: step.id, action: step.action });
+    getInputChannel().notify(`Step ${step.id}: ${step.action}...`);
 
     if (step.action === "navigate") {
       const url = step.value ? resolveStepValue(step.value, params) : artifact.target.baseUrl;

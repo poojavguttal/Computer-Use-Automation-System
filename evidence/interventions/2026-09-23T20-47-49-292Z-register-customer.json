@@ -1,0 +1,10 @@
+{
+  "capabilityId": "register-customer",
+  "runId": "replay-1790196429573",
+  "step": "s15",
+  "outcome": "SITE_ERROR",
+  "reason": "ParaBank returned its own internal server error page - a third-party site issue, not a problem with the recorded flow.",
+  "requestedAt": "2026-09-23T20:47:49.292Z",
+  "resolvedAt": "2026-09-23T20:55:42.755Z",
+  "resolution": "manual"
+}

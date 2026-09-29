@@ -1,8 +1,8 @@
 import { mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import { createInterface } from "node:readline/promises";
 import type { Page } from "playwright";
 import type { EvidenceLogger } from "../evidence/logger.js";
+import { getInputChannel } from "../ui/inputChannel.js";
 
 export interface InterventionRequest {
   capabilityId: string;
@@ -34,50 +34,38 @@ export type EscalationChoice =
 
 /** Asks a human how to resolve a stuck replay. When the outcome declares a
  * retryParam, offers a corrected-value retry alongside manual takeover;
- * otherwise only manual takeover or abort make sense. */
+ * otherwise only manual takeover or abort make sense. Routed through
+ * InputChannel so this works identically over CLI or the web console. */
 export async function askEscalationChoice(
   reason: string,
   retryParam: string | undefined,
   currentValue: string | undefined
 ): Promise<EscalationChoice> {
-  const rl = createInterface({ input: process.stdin, output: process.stdout });
-  try {
-    const prompt = retryParam
-      ? `\n[HUMAN INPUT NEEDED] Replay stopped: ${reason}\n` +
-        `- Enter a corrected value for "${retryParam}" (current: "${currentValue}") to retry automatically\n` +
-        `- Type "manual" to take control of the open browser window yourself\n` +
-        `- Press Enter to abort\n> `
-      : `\n[HUMAN INPUT NEEDED] Replay stopped: ${reason}\n` +
-        `- Type "manual" to take control of the open browser window yourself\n` +
-        `- Press Enter to abort\n> `;
+  const result = await getInputChannel().ask({
+    prompt: `Replay stopped: ${reason}`,
+    choices: [
+      { id: "manual", label: "take control of the open browser window yourself" },
+      { id: "abort", label: "abort" },
+    ],
+    textInput: retryParam
+      ? { label: `corrected value for "${retryParam}" (current: "${currentValue}")`, submitLabel: "Retry with this value" }
+      : undefined,
+  });
 
-    const answer = (await rl.question(prompt)).trim();
-    if (!answer) return { type: "abort" };
-    if (answer.toLowerCase() === "manual") return { type: "manual" };
-    if (retryParam) return { type: "value", value: answer };
-    return { type: "abort" };
-  } catch {
-    return { type: "abort" };
-  } finally {
-    rl.close();
-  }
+  if (result.text) return { type: "value", value: result.text };
+  if (result.choice === "manual") return { type: "manual" };
+  return { type: "abort" };
 }
 
 /** Blocks until the human signals they're done operating the browser by
- * hand. Deliberately a bare CLI prompt (the mocked piece, per the brief's
- * scope note) - the real, non-mocked part is that the browser session
- * itself stays live and interactable the whole time. */
+ * hand. The console/prompt itself is deliberately the mocked piece, per
+ * the brief's scope note - the real, non-mocked part is that the browser
+ * session itself stays live and interactable the whole time. */
 export async function waitForHumanDone(): Promise<void> {
-  const rl = createInterface({ input: process.stdin, output: process.stdout });
-  try {
-    await rl.question(
-      "\n[MANUAL CONTROL] The browser window is open - resolve the issue yourself, then press Enter here to hand control back.\n> "
-    );
-  } catch {
-    // stdin closed - nothing more we can do but proceed to re-check state
-  } finally {
-    rl.close();
-  }
+  await getInputChannel().ask({
+    prompt: "The browser window is open - resolve the issue yourself, then confirm here to hand control back.",
+    choices: [{ id: "done", label: "hand control back" }],
+  });
 }
 
 /** A pre-action safety gate, distinct from outcome escalation: asks
@@ -85,21 +73,14 @@ export async function waitForHumanDone(): Promise<void> {
  * risky/irreversible (riskLevel "confirm"), before it happens - not a
  * recovery from something the app already did. */
 export async function askConfirmation(actionDescription: string, reason: string): Promise<boolean> {
-  const rl = createInterface({ input: process.stdin, output: process.stdout });
-  try {
-    const answer = (
-      await rl.question(
-        `\n[CONFIRMATION NEEDED] ${reason}\nAbout to: ${actionDescription}\nProceed? (y/N)\n> `
-      )
-    )
-      .trim()
-      .toLowerCase();
-    return answer === "y" || answer === "yes";
-  } catch {
-    return false;
-  } finally {
-    rl.close();
-  }
+  const result = await getInputChannel().ask({
+    prompt: `${reason}\nAbout to: ${actionDescription}`,
+    choices: [
+      { id: "yes", label: "proceed" },
+      { id: "no", label: "cancel" },
+    ],
+  });
+  return result.choice === "yes";
 }
 
 /** Attaches a lightweight click/change listener to the live page for the

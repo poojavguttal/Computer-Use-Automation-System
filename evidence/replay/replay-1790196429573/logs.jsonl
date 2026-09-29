@@ -1,0 +1,53 @@
+{"ts":"2026-09-23T20:47:09.575Z","runId":"replay-1790196429573","type":"run_start","capabilityId":"register-customer","version":"1.0.0","params":{"firstName":"Pooja","lastName":"Guttal","street":"beverly hills","city":"halethorpe","state":"md","zipCode":"34271","phoneNumber":"7652797662","username":"pinkypanther","ssn":"***","password":"***","repeatedPassword":"***"},"simulateSessionExpired":false}
+{"ts":"2026-09-23T20:47:11.744Z","runId":"replay-1790196429573","type":"step_start","stepId":"s1","action":"click"}
+{"ts":"2026-09-23T20:47:11.782Z","runId":"replay-1790196429573","type":"locator_resolved","stepId":"s1","tier":0,"strategy":"role","confidence":"high","ambiguous":false}
+{"ts":"2026-09-23T20:47:11.942Z","runId":"replay-1790196429573","type":"step_ok","stepId":"s1"}
+{"ts":"2026-09-23T20:47:12.608Z","runId":"replay-1790196429573","type":"step_start","stepId":"s2","action":"fill"}
+{"ts":"2026-09-23T20:47:12.634Z","runId":"replay-1790196429573","type":"locator_resolved","stepId":"s2","tier":0,"strategy":"css","confidence":"high","ambiguous":false}
+{"ts":"2026-09-23T20:47:12.644Z","runId":"replay-1790196429573","type":"step_ok","stepId":"s2"}
+{"ts":"2026-09-23T20:47:12.645Z","runId":"replay-1790196429573","type":"step_start","stepId":"s3","action":"fill"}
+{"ts":"2026-09-23T20:47:12.653Z","runId":"replay-1790196429573","type":"locator_resolved","stepId":"s3","tier":0,"strategy":"css","confidence":"high","ambiguous":false}
+{"ts":"2026-09-23T20:47:12.657Z","runId":"replay-1790196429573","type":"step_ok","stepId":"s3"}
+{"ts":"2026-09-23T20:47:12.657Z","runId":"replay-1790196429573","type":"step_start","stepId":"s4","action":"fill"}
+{"ts":"2026-09-23T20:47:12.659Z","runId":"replay-1790196429573","type":"locator_resolved","stepId":"s4","tier":0,"strategy":"css","confidence":"high","ambiguous":false}
+{"ts":"2026-09-23T20:47:12.662Z","runId":"replay-1790196429573","type":"step_ok","stepId":"s4"}
+{"ts":"2026-09-23T20:47:12.663Z","runId":"replay-1790196429573","type":"step_start","stepId":"s5","action":"fill"}
+{"ts":"2026-09-23T20:47:12.665Z","runId":"replay-1790196429573","type":"locator_resolved","stepId":"s5","tier":0,"strategy":"css","confidence":"high","ambiguous":false}
+{"ts":"2026-09-23T20:47:12.667Z","runId":"replay-1790196429573","type":"step_ok","stepId":"s5"}
+{"ts":"2026-09-23T20:47:12.667Z","runId":"replay-1790196429573","type":"step_start","stepId":"s6","action":"fill"}
+{"ts":"2026-09-23T20:47:12.670Z","runId":"replay-1790196429573","type":"locator_resolved","stepId":"s6","tier":0,"strategy":"css","confidence":"high","ambiguous":false}
+{"ts":"2026-09-23T20:47:12.672Z","runId":"replay-1790196429573","type":"step_ok","stepId":"s6"}
+{"ts":"2026-09-23T20:47:12.673Z","runId":"replay-1790196429573","type":"step_start","stepId":"s7","action":"fill"}
+{"ts":"2026-09-23T20:47:12.674Z","runId":"replay-1790196429573","type":"locator_resolved","stepId":"s7","tier":0,"strategy":"css","confidence":"high","ambiguous":false}
+{"ts":"2026-09-23T20:47:12.677Z","runId":"replay-1790196429573","type":"step_ok","stepId":"s7"}
+{"ts":"2026-09-23T20:47:12.677Z","runId":"replay-1790196429573","type":"step_start","stepId":"s8","action":"fill"}
+{"ts":"2026-09-23T20:47:12.679Z","runId":"replay-1790196429573","type":"locator_resolved","stepId":"s8","tier":0,"strategy":"css","confidence":"high","ambiguous":false}
+{"ts":"2026-09-23T20:47:12.680Z","runId":"replay-1790196429573","type":"step_ok","stepId":"s8"}
+{"ts":"2026-09-23T20:47:12.680Z","runId":"replay-1790196429573","type":"step_start","stepId":"s9","action":"fill"}
+{"ts":"2026-09-23T20:47:12.681Z","runId":"replay-1790196429573","type":"locator_resolved","stepId":"s9","tier":0,"strategy":"css","confidence":"high","ambiguous":false}
+{"ts":"2026-09-23T20:47:12.683Z","runId":"replay-1790196429573","type":"step_ok","stepId":"s9"}
+{"ts":"2026-09-23T20:47:12.683Z","runId":"replay-1790196429573","type":"step_start","stepId":"s10","action":"fill"}
+{"ts":"2026-09-23T20:47:12.685Z","runId":"replay-1790196429573","type":"locator_resolved","stepId":"s10","tier":0,"strategy":"css","confidence":"high","ambiguous":false}
+{"ts":"2026-09-23T20:47:12.687Z","runId":"replay-1790196429573","type":"step_ok","stepId":"s10"}
+{"ts":"2026-09-23T20:47:12.687Z","runId":"replay-1790196429573","type":"step_start","stepId":"s11","action":"fill"}
+{"ts":"2026-09-23T20:47:12.688Z","runId":"replay-1790196429573","type":"locator_resolved","stepId":"s11","tier":0,"strategy":"css","confidence":"high","ambiguous":false}
+{"ts":"2026-09-23T20:47:12.690Z","runId":"replay-1790196429573","type":"step_ok","stepId":"s11"}
+{"ts":"2026-09-23T20:47:12.690Z","runId":"replay-1790196429573","type":"step_start","stepId":"s12","action":"fill"}
+{"ts":"2026-09-23T20:47:12.691Z","runId":"replay-1790196429573","type":"locator_resolved","stepId":"s12","tier":0,"strategy":"css","confidence":"high","ambiguous":false}
+{"ts":"2026-09-23T20:47:12.694Z","runId":"replay-1790196429573","type":"step_ok","stepId":"s12"}
+{"ts":"2026-09-23T20:47:12.694Z","runId":"replay-1790196429573","type":"step_start","stepId":"s13","action":"click"}
+{"ts":"2026-09-23T20:47:12.697Z","runId":"replay-1790196429573","type":"locator_resolved","stepId":"s13","tier":0,"strategy":"role","confidence":"high","ambiguous":false}
+{"ts":"2026-09-23T20:47:12.873Z","runId":"replay-1790196429573","type":"step_ok","stepId":"s13"}
+{"ts":"2026-09-23T20:47:13.415Z","runId":"replay-1790196429573","type":"step_start","stepId":"s14","action":"click"}
+{"ts":"2026-09-23T20:47:13.438Z","runId":"replay-1790196429573","type":"locator_resolved","stepId":"s14","tier":0,"strategy":"role","confidence":"high","ambiguous":false}
+{"ts":"2026-09-23T20:47:13.681Z","runId":"replay-1790196429573","type":"step_ok","stepId":"s14"}
+{"ts":"2026-09-23T20:47:14.183Z","runId":"replay-1790196429573","type":"step_start","stepId":"s15","action":"extract"}
+{"ts":"2026-09-23T20:47:49.203Z","runId":"replay-1790196429573","type":"run_end","status":"business_outcome","outcome":"SITE_ERROR"}
+{"ts":"2026-09-23T20:47:49.291Z","runId":"replay-1790196429573","type":"screenshot","label":"site-error-s15","path":"evidence/replay/replay-1790196429573/screenshots/01-site-error-s15.png"}
+{"ts":"2026-09-23T20:55:42.775Z","runId":"replay-1790196429573","type":"manual_control_started","resumeStep":"s15"}
+{"ts":"2026-09-23T20:55:50.480Z","runId":"replay-1790196429573","type":"human_action","eventType":"click","tag":"div","role":null,"text":"Confirm Form Resubmission\n\nThis webpage requires data that you entered earlier i"}
+{"ts":"2026-09-23T20:55:59.417Z","runId":"replay-1790196429573","type":"manual_control_ended"}
+{"ts":"2026-09-23T20:55:59.420Z","runId":"replay-1790196429573","type":"step_start","stepId":"s15","action":"extract"}
+{"ts":"2026-09-23T20:55:59.421Z","runId":"replay-1790196429573","type":"policy_blocked","stepId":"s15","reason":"Domain \"chromewebdata\" is not in the allowlist (parabank.parasoft.com)."}
+{"ts":"2026-09-23T20:55:59.497Z","runId":"replay-1790196429573","type":"run_end","status":"failure","failureType":"policy_blocked","step":"s15","expected":"action within policy","observed":"Domain \"chromewebdata\" is not in the allowlist (parabank.parasoft.com)."}
+{"ts":"2026-09-23T20:55:59.497Z","runId":"replay-1790196429573","type":"run_end","status":"failure","via":"manual_intervention_resume","detail":"Domain \"chromewebdata\" is not in the allowlist (parabank.parasoft.com)."}

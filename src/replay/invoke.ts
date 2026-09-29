@@ -1,41 +1,14 @@
 import { readdirSync, readFileSync } from "node:fs";
-import { createInterface } from "node:readline/promises";
 import { join } from "node:path";
 import { createLLMClient, type ChatMessage, type Provider, type ToolSchema } from "../agent/llmClient.js";
 import { CapabilitySchema, type Capability } from "../artifact/schema.js";
+import { createCliChannel } from "../ui/cliChannel.js";
+import { getInputChannel, setInputChannel } from "../ui/inputChannel.js";
 import { replay } from "./engine.js";
 
 const ARTIFACTS_DIR = "artifacts";
 
-/** The agent-facing front door: one free-form request ("open an account
- * for John Doe...") -> the LLM picks the matching capability and extracts
- * whatever non-sensitive details it can -> anything still missing (and
- * every sensitive field, always) gets asked for directly, never through
- * the LLM -> replay executes deterministically, no LLM involved. */
-async function main(): Promise<void> {
-  const query = process.argv.slice(2).filter((a) => !a.startsWith("--")).join(" ");
-  const provider: Provider = process.argv.includes("--gemini") ? "gemini" : "ollama";
-  const headless = !process.argv.includes("--headed");
-
-  if (!query) {
-    console.error('Usage: tsx src/replay/invoke.ts "<your request>" [--gemini] [--headed]');
-    process.exit(1);
-  }
-
-  const catalog = loadCatalog();
-  console.log(`Matching your request against ${catalog.length} known capabilities...`);
-
-  const { capability, extracted } = await matchCapability(query, catalog, provider);
-  console.log(`\nMatched capability: ${capability.name} (${capability.id})`);
-  console.log(`Extracted from your request: ${JSON.stringify(extracted, null, 2)}`);
-
-  const params = await collectRemainingParams(capability, extracted);
-
-  const result = await replay(capability, params, { headless });
-  console.log("\n" + JSON.stringify(result, null, 2));
-}
-
-function loadCatalog(): Capability[] {
+export function loadCatalog(): Capability[] {
   return readdirSync(ARTIFACTS_DIR)
     .filter((f) => f.endsWith(".json"))
     .map((f) => CapabilitySchema.parse(JSON.parse(readFileSync(join(ARTIFACTS_DIR, f), "utf-8"))));
@@ -62,7 +35,11 @@ const SELECT_TOOL: ToolSchema = {
   },
 };
 
-async function matchCapability(
+/** One LLM call: picks the best-matching capability from the catalog and
+ * extracts whatever non-sensitive parameter values the free-form query
+ * actually stated. Sensitive fields are filtered out of the result even
+ * if the model tried to extract them - they're never trusted from here. */
+export async function matchCapability(
   query: string,
   catalog: Capability[],
   provider: Provider
@@ -115,30 +92,53 @@ async function matchCapability(
   return { capability, extracted };
 }
 
-/** Prompts directly (never via the LLM) for every sensitive param, and for
- * any required non-sensitive param the model didn't manage to extract. */
-async function collectRemainingParams(
+/** Asks directly (never via the LLM) for every sensitive param, and for
+ * any required non-sensitive param the model didn't manage to extract -
+ * all in a single form via InputChannel, not one field at a time. */
+export async function collectRemainingParams(
   capability: Capability,
   alreadyExtracted: Record<string, string>
 ): Promise<Record<string, string>> {
-  const missing = capability.inputSchema.filter(
-    (p) => p.sensitive || (p.required && !alreadyExtracted[p.name])
-  );
+  const missing = capability.inputSchema.filter((p) => p.sensitive || (p.required && !alreadyExtracted[p.name]));
   if (missing.length === 0) return alreadyExtracted;
 
-  console.log(`\nStill need ${missing.length} value(s) - these are asked directly, never sent to the model:`);
-  const rl = createInterface({ input: process.stdin, output: process.stdout });
-  const collected: Record<string, string> = { ...alreadyExtracted };
-  try {
-    for (const p of missing) {
-      const label = p.sensitive ? `${p.name} (sensitive)` : p.name;
-      const answer = (await rl.question(`${label} - ${p.description}\n> `)).trim();
-      if (answer) collected[p.name] = answer;
-    }
-  } finally {
-    rl.close();
-  }
-  return collected;
+  const collected = await getInputChannel().askForm(
+    `Still need ${missing.length} value(s) for "${capability.name}" - these are asked directly, never sent to the model:`,
+    missing.map((p) => ({ name: p.name, label: `${p.name} - ${p.description}`, sensitive: p.sensitive }))
+  );
+  return { ...alreadyExtracted, ...collected };
 }
 
-await main();
+/** The agent-facing front door: one free-form request ("open an account
+ * for John Doe...") -> the LLM picks the matching capability and extracts
+ * whatever non-sensitive details it can -> anything still missing (and
+ * every sensitive field, always) gets asked for directly, never through
+ * the LLM -> replay executes deterministically, no LLM involved. */
+async function main(): Promise<void> {
+  setInputChannel(createCliChannel());
+
+  const query = process.argv.slice(2).filter((a) => !a.startsWith("--")).join(" ");
+  const provider: Provider = process.argv.includes("--gemini") ? "gemini" : "ollama";
+  const headless = !process.argv.includes("--headed");
+
+  if (!query) {
+    console.error('Usage: tsx src/replay/invoke.ts "<your request>" [--gemini] [--headed]');
+    process.exit(1);
+  }
+
+  const catalog = loadCatalog();
+  console.log(`Matching your request against ${catalog.length} known capabilities...`);
+
+  const { capability, extracted } = await matchCapability(query, catalog, provider);
+  console.log(`\nMatched capability: ${capability.name} (${capability.id})`);
+  console.log(`Extracted from your request: ${JSON.stringify(extracted, null, 2)}`);
+
+  const params = await collectRemainingParams(capability, extracted);
+
+  const result = await replay(capability, params, { headless });
+  console.log("\n" + JSON.stringify(result, null, 2));
+}
+
+if (process.argv[1]?.endsWith("invoke.ts")) {
+  await main();
+}

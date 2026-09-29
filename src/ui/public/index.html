@@ -1,0 +1,512 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>Operator Console</title>
+<style>
+  :root {
+    color-scheme: dark;
+    --bg: #08080d;
+    --bg-elevated: #15151f;
+    --card: #1a1a26;
+    --border: #292936;
+    --text: #f0eefa;
+    --text-dim: #8c8aa0;
+    --accent: #8b7cf6;
+    --accent-2: #c084fc;
+    --accent-hover: #9d8ff9;
+    --accent-dim: rgba(139, 124, 246, 0.14);
+    --success: #4fd1a5;
+    --error: #f2617a;
+    --warn: #f5b84f;
+    --radius: 16px;
+    padding-top: env(safe-area-inset-top, 0px);
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, sans-serif;
+    background:
+      radial-gradient(ellipse 900px 500px at 15% -10%, rgba(139,124,246,0.16), transparent 60%),
+      radial-gradient(ellipse 700px 500px at 100% 0%, rgba(192,132,252,0.10), transparent 55%),
+      var(--bg);
+    color: var(--text);
+    height: 100vh;
+    display: flex;
+    flex-direction: column;
+  }
+
+  header {
+    padding: 16px 24px;
+    border-bottom: 1px solid var(--border);
+    backdrop-filter: blur(8px);
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  header .mark {
+    width: 26px; height: 26px; border-radius: 9px; flex-shrink: 0;
+    background: linear-gradient(135deg, var(--accent), var(--accent-2));
+    box-shadow: 0 0 16px rgba(139,124,246,0.5);
+  }
+  header .titles { min-width: 0; }
+  header h1 {
+    font-size: 15px;
+    font-weight: 600;
+    margin: 0;
+    letter-spacing: -0.01em;
+  }
+  header p {
+    margin: 2px 0 0;
+    font-size: 12px;
+    color: var(--text-dim);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  header .status {
+    margin-left: auto;
+    display: flex; align-items: center; gap: 6px;
+    font-size: 11.5px; color: var(--text-dim);
+    flex-shrink: 0;
+  }
+  header .status .dot {
+    width: 7px; height: 7px; border-radius: 50%;
+    background: var(--success);
+    box-shadow: 0 0 8px var(--success);
+  }
+
+  #thread {
+    flex: 1;
+    overflow-y: auto;
+    padding: 28px 16px 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    max-width: 720px;
+    width: 100%;
+    margin: 0 auto;
+  }
+
+  #emptyState {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 24px;
+    gap: 6px;
+  }
+  #emptyState .orb {
+    width: 52px; height: 52px; border-radius: 18px;
+    background: linear-gradient(135deg, var(--accent), var(--accent-2));
+    box-shadow: 0 0 40px rgba(139,124,246,0.45), 0 0 0 1px rgba(255,255,255,0.06) inset;
+    margin-bottom: 18px;
+    animation: float 4s ease-in-out infinite;
+  }
+  @keyframes float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
+  #emptyState h2 { font-size: 20px; margin: 0 0 6px; font-weight: 650; letter-spacing: -0.01em; }
+  #emptyState p { font-size: 13.5px; color: var(--text-dim); margin: 0; max-width: 380px; line-height: 1.5; }
+
+  .msg { display: flex; animation: rise 0.25s ease; }
+  .msg.user { justify-content: flex-end; }
+  .msg.system { justify-content: flex-start; }
+  @keyframes rise { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+
+  .bubble {
+    max-width: 82%;
+    padding: 11px 15px;
+    border-radius: var(--radius);
+    font-size: 14px;
+    line-height: 1.45;
+    white-space: pre-wrap;
+    word-break: break-word;
+  }
+  .msg.user .bubble {
+    background: var(--accent);
+    color: #100c22;
+    font-weight: 500;
+    border-bottom-right-radius: 4px;
+  }
+  .msg.system .bubble {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-bottom-left-radius: 4px;
+    color: var(--text);
+  }
+  .msg.system.kind-success .bubble { border-color: rgba(79,209,165,0.35); }
+  .msg.system.kind-success .bubble::before { content: "✓ "; color: var(--success); }
+  .msg.system.kind-error .bubble { border-color: rgba(242,97,122,0.4); background: rgba(242,97,122,0.08); }
+  .msg.system.kind-error .bubble::before { content: "✕ "; color: var(--error); }
+
+  .card {
+    max-width: 92%;
+    width: 100%;
+    background: var(--card);
+    border: 1px solid var(--accent);
+    box-shadow: 0 0 0 1px rgba(139,124,246,0.15), 0 8px 24px rgba(139,124,246,0.08);
+    border-radius: var(--radius);
+    padding: 16px 18px;
+  }
+  .card.answered { opacity: 0.55; border-color: var(--border); box-shadow: none; }
+  .card .tag {
+    display: inline-block;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--accent);
+    background: var(--accent-dim);
+    padding: 3px 8px;
+    border-radius: 6px;
+    margin-bottom: 10px;
+  }
+  .card .prompt { font-size: 14px; line-height: 1.5; white-space: pre-wrap; margin-bottom: 12px; }
+  .card .field { margin-bottom: 10px; }
+  .card label { display: block; font-size: 12.5px; color: var(--text-dim); margin-bottom: 4px; }
+  .card input[type=text], .card input[type=password] {
+    width: 100%;
+    padding: 9px 11px;
+    background: var(--bg-elevated);
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    font-size: 14px;
+    outline: none;
+    transition: border-color 0.15s;
+  }
+  .card input:focus { border-color: var(--accent); }
+  .card .actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 4px; }
+
+  button {
+    font-family: inherit;
+    font-size: 13.5px;
+    font-weight: 600;
+    padding: 9px 16px;
+    border-radius: 10px;
+    border: none;
+    cursor: pointer;
+    transition: transform 0.08s, background 0.15s;
+  }
+  button:active { transform: scale(0.97); }
+  button.primary { background: var(--accent); color: #100c22; }
+  button.primary:hover { background: var(--accent-hover); }
+  button.ghost { background: transparent; border: 1px solid var(--border); color: var(--text); }
+  button.ghost:hover { border-color: var(--text-dim); }
+  button:disabled { opacity: 0.4; cursor: not-allowed; }
+
+  .typing { display: flex; gap: 4px; padding: 6px 4px; }
+  .typing span {
+    width: 6px; height: 6px; border-radius: 50%; background: var(--text-dim);
+    animation: bounce 1.1s infinite ease-in-out;
+  }
+  .typing span:nth-child(2) { animation-delay: 0.15s; }
+  .typing span:nth-child(3) { animation-delay: 0.3s; }
+  @keyframes bounce { 0%, 60%, 100% { transform: translateY(0); opacity: 0.4; } 30% { transform: translateY(-4px); opacity: 1; } }
+
+  #composer {
+    flex-shrink: 0;
+    padding: 14px 16px calc(16px + env(safe-area-inset-bottom, 0px));
+    border-top: 1px solid var(--border);
+    background: linear-gradient(180deg, transparent, var(--bg) 20%);
+  }
+  #composerInner {
+    max-width: 720px;
+    margin: 0 auto;
+    display: flex;
+    align-items: flex-end;
+    gap: 10px;
+    background: var(--bg-elevated);
+    border: 1px solid var(--border);
+    border-radius: 22px;
+    padding: 8px 8px 8px 18px;
+    transition: border-color 0.15s, box-shadow 0.15s;
+  }
+  #composerInner:focus-within { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-dim); }
+  #queryInput {
+    flex: 1;
+    background: none;
+    border: none;
+    outline: none;
+    color: var(--text);
+    font-family: inherit;
+    font-size: 15px;
+    line-height: 1.4;
+    resize: none;
+    max-height: 160px;
+    padding: 8px 0;
+  }
+  #queryInput::placeholder { color: var(--text-dim); }
+  #sendBtn {
+    flex-shrink: 0;
+    width: 38px; height: 38px;
+    border-radius: 50%;
+    background: var(--accent);
+    display: flex; align-items: center; justify-content: center;
+    padding: 0;
+  }
+  #sendBtn:hover { background: var(--accent-hover); }
+  #sendBtn:disabled { background: var(--border); }
+  #sendBtn svg { width: 16px; height: 16px; }
+
+  #thread::-webkit-scrollbar { width: 8px; }
+  #thread::-webkit-scrollbar-thumb { background: var(--border); border-radius: 4px; }
+</style>
+</head>
+<body>
+  <header>
+    <div class="mark"></div>
+    <div class="titles">
+      <h1>Operator Console</h1>
+      <p>ParaBank automation runs in its own separate browser window</p>
+    </div>
+    <div class="status"><span class="dot"></span>Ready</div>
+  </header>
+
+  <div id="thread">
+    <div id="emptyState">
+      <div class="orb"></div>
+      <h2>What should I automate?</h2>
+      <p>Describe a task in plain English — it'll match a known capability, ask for anything missing, then run it live in ParaBank.</p>
+    </div>
+  </div>
+
+  <div id="composer">
+    <div id="composerInner">
+      <textarea id="queryInput" rows="1" placeholder="Message the operator console..."></textarea>
+      <button id="sendBtn" class="primary" title="Send">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="19" x2="12" y2="5"/><polyline points="5 12 12 5 19 12"/></svg>
+      </button>
+    </div>
+  </div>
+
+<script>
+  const thread = document.getElementById("thread");
+  const emptyState = document.getElementById("emptyState");
+  const queryInput = document.getElementById("queryInput");
+  const sendBtn = document.getElementById("sendBtn");
+
+  function scrollToBottom() {
+    thread.scrollTop = thread.scrollHeight;
+  }
+
+  function dismissEmptyState() {
+    if (emptyState && emptyState.isConnected) emptyState.remove();
+  }
+
+  function addUserMessage(text) {
+    dismissEmptyState();
+    const msg = document.createElement("div");
+    msg.className = "msg user";
+    msg.innerHTML = `<div class="bubble"></div>`;
+    msg.querySelector(".bubble").textContent = text;
+    thread.appendChild(msg);
+    scrollToBottom();
+  }
+
+  function addSystemMessage(text, kind) {
+    const msg = document.createElement("div");
+    msg.className = "msg system" + (kind ? " kind-" + kind : "");
+    msg.innerHTML = `<div class="bubble"></div>`;
+    msg.querySelector(".bubble").textContent = text;
+    thread.appendChild(msg);
+    scrollToBottom();
+    return msg;
+  }
+
+  let typingEl = null;
+  function showTyping() {
+    hideTyping();
+    typingEl = document.createElement("div");
+    typingEl.className = "msg system";
+    typingEl.innerHTML = `<div class="bubble"><div class="typing"><span></span><span></span><span></span></div></div>`;
+    thread.appendChild(typingEl);
+    scrollToBottom();
+  }
+  function hideTyping() {
+    if (typingEl) { typingEl.remove(); typingEl = null; }
+  }
+
+  function autoResize() {
+    queryInput.style.height = "auto";
+    queryInput.style.height = Math.min(queryInput.scrollHeight, 160) + "px";
+  }
+  queryInput.addEventListener("input", autoResize);
+  queryInput.addEventListener("keydown", (e) => {
+    if (e.key === "Enter" && !e.shiftKey) {
+      e.preventDefault();
+      send();
+    }
+  });
+  sendBtn.addEventListener("click", send);
+
+  async function send() {
+    const query = queryInput.value.trim();
+    if (!query) return;
+    addUserMessage(query);
+    queryInput.value = "";
+    autoResize();
+    sendBtn.disabled = true;
+    showTyping();
+    try {
+      await fetch("/query", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ query }),
+      });
+    } catch (err) {
+      hideTyping();
+      addSystemMessage("Failed to submit: " + err, "error");
+      sendBtn.disabled = false;
+    }
+  }
+
+  const es = new EventSource("/events");
+  es.onmessage = (e) => {
+    const evt = JSON.parse(e.data);
+    hideTyping();
+    if (evt.type === "notify") {
+      addSystemMessage(evt.message, evt.kind);
+      sendBtn.disabled = false;
+    } else if (evt.type === "ask") {
+      renderAsk(evt);
+    } else if (evt.type === "askForm") {
+      renderAskForm(evt);
+    }
+  };
+  let disconnectedNoticeShown = false;
+  es.onerror = () => {
+    // EventSource auto-retries on any drop, firing onerror every attempt -
+    // show the notice once per outage, not once per retry.
+    if (!disconnectedNoticeShown) {
+      disconnectedNoticeShown = true;
+      addSystemMessage("Connection to server lost — retrying...", "error");
+    }
+  };
+  es.onopen = () => {
+    if (disconnectedNoticeShown) {
+      disconnectedNoticeShown = false;
+      addSystemMessage("Reconnected.", "success");
+    }
+  };
+
+  function renderAsk(evt) {
+    const wrap = document.createElement("div");
+    wrap.className = "msg system";
+    const card = document.createElement("div");
+    card.className = "card";
+    card.innerHTML = `<div class="tag">Needs your input</div><div class="prompt"></div>`;
+    card.querySelector(".prompt").textContent = evt.prompt;
+
+    if (evt.textInput) {
+      const field = document.createElement("div");
+      field.className = "field";
+      const label = document.createElement("label");
+      label.textContent = evt.textInput.label;
+      const input = document.createElement("input");
+      input.type = evt.textInput.sensitive ? "password" : "text";
+      field.appendChild(label);
+      field.appendChild(input);
+      card.appendChild(field);
+
+      const actions = document.createElement("div");
+      actions.className = "actions";
+      const submitBtn = document.createElement("button");
+      submitBtn.className = "primary";
+      submitBtn.textContent = evt.textInput.submitLabel || "Submit";
+      submitBtn.onclick = () => respond(evt.id, { text: input.value }, card, `Submitted: ${input.value}`);
+      actions.appendChild(submitBtn);
+      card.appendChild(actions);
+      input.addEventListener("keydown", (e) => { if (e.key === "Enter") submitBtn.click(); });
+    }
+
+    if (evt.choices && evt.choices.length) {
+      const actions = document.createElement("div");
+      actions.className = "actions";
+      evt.choices.forEach((c) => {
+        const btn = document.createElement("button");
+        btn.className = "ghost";
+        btn.textContent = c.label;
+        btn.onclick = () => respond(evt.id, { choice: c.id }, card, `Chose: ${c.label}`);
+        actions.appendChild(btn);
+      });
+      card.appendChild(actions);
+    }
+
+    wrap.appendChild(card);
+    thread.appendChild(wrap);
+    scrollToBottom();
+    const firstInput = card.querySelector("input");
+    if (firstInput) firstInput.focus();
+  }
+
+  function renderAskForm(evt) {
+    const wrap = document.createElement("div");
+    wrap.className = "msg system";
+    const card = document.createElement("div");
+    card.className = "card";
+    card.innerHTML = `<div class="tag">Needs your input</div><div class="prompt"></div>`;
+    card.querySelector(".prompt").textContent = evt.prompt;
+
+    const inputs = {};
+    (evt.fields || []).forEach((f) => {
+      const field = document.createElement("div");
+      field.className = "field";
+      const label = document.createElement("label");
+      label.textContent = f.label;
+      const input = document.createElement("input");
+      input.type = f.sensitive ? "password" : "text";
+      inputs[f.name] = input;
+      field.appendChild(label);
+      field.appendChild(input);
+      card.appendChild(field);
+    });
+
+    const actions = document.createElement("div");
+    actions.className = "actions";
+    const submitBtn = document.createElement("button");
+    submitBtn.className = "primary";
+    submitBtn.textContent = "Submit";
+    submitBtn.onclick = () => {
+      const values = {};
+      for (const [name, input] of Object.entries(inputs)) values[name] = input.value;
+      respond(evt.id, values, card, "Submitted");
+    };
+    actions.appendChild(submitBtn);
+    card.appendChild(actions);
+
+    wrap.appendChild(card);
+    thread.appendChild(wrap);
+    scrollToBottom();
+    const firstInput = card.querySelector("input");
+    if (firstInput) firstInput.focus();
+  }
+
+  async function respond(id, body, cardEl, summary) {
+    cardEl.classList.add("answered");
+    cardEl.querySelectorAll("input, button").forEach((el) => (el.disabled = true));
+    const note = document.createElement("div");
+    note.style.cssText = "margin-top:8px;font-size:12px;color:var(--text-dim);";
+    note.textContent = summary;
+    cardEl.appendChild(note);
+    showTyping();
+    try {
+      await fetch("/respond/" + id, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(body),
+      });
+    } catch (err) {
+      hideTyping();
+      addSystemMessage("Failed to send response: " + err, "error");
+    }
+  }
+
+  queryInput.focus();
+</script>
+</body>
+</html>
